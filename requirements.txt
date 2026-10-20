@@ -1,5 +1,2 @@
 pandas
 playwright
-matplotlib
-jupyter
-requests
