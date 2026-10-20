@@ -191,14 +191,32 @@ def dismiss_cookie_banner(page):
             pass
 
 
+class BlockedError(Exception):
+    """The site showed a bot check instead of the product page."""
+
+
+BLOCK_TITLES = ("attention required", "just a moment")  # Cloudflare check pages
+
+
+def check_not_blocked(response, page):
+    """Raise BlockedError if the site refused us (we never try to get around it)."""
+    title = page.title()
+    if (response and response.status == 403) or any(t in title.lower() for t in BLOCK_TITLES):
+        status = response.status if response else "?"
+        raise BlockedError(f"blocked by bot check (HTTP {status}, title: {title!r})")
+
+
 def scrape_one(page, chain, url):
     """Load a page (one retry on failure) and return the extracted data dict."""
     last_err = None
     for attempt in (1, 2):
         try:
-            page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
+            response = page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
+            check_not_blocked(response, page)
             dismiss_cookie_banner(page)
             return EXTRACTORS[chain](page)
+        except BlockedError:
+            raise  # don't retry a block: it is saved as an error straight away
         except Exception as e:  # noqa: BLE001 - we really do want to catch everything here
             last_err = e
             logging.warning("attempt %d failed for %s: %s", attempt, url, e)

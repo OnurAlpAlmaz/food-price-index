@@ -13,9 +13,22 @@ Inspected in the built-in browser (the cloud workspace cannot reach these shops)
 
 All three show prices without logging in. None asked for a delivery district.
 
+### 2026-10-20/21 — checked again on this Mac with headless Playwright (P001, Filiz Spaghetti 500 g)
+- **Migros:** HTTP 200. The `WebPage` JSON-LD *does* contain the price, nested:
+  `mainEntity.offers.itemOffered[0].offers.price` = `"37.95"`, `availability` = `InStock`.
+  The visible `.price` text (`37,95 TL`) matched.
+- **CarrefourSA:** **blocked**. HTTP 403, title "Attention Required! | Cloudflare". In my own Chrome
+  the page loads fine: JSON-LD `"price": 37.95`, `InStock`, visible `span.item-price.js-variant-price`,
+  no old price. Changing the delivery address did not change the price.
+  Per CLAUDE.md we do not try to get around the block; the scraper saves these pages as `error`.
+- **ŞOK:** HTTP 200, no JSON-LD. Main price `36,50₺` sits in a `CPriceBox-module_price…` span; boxes that
+  also have the `productCardPrice` class are recommended products (`17,00₺`). The Next.js data in the page
+  also has `{"value":36.5,"currency":"TRY"}`.
+
 ## Decisions
 - `price` = the price any shopper sees (no loyalty card). Loyalty prices are kept only in `raw_price_text`.
 - Missing page/price is stored as `missing`; failed loads as `error`.
+- A bot-check page (HTTP 403 or a Cloudflare title) is saved as `error` straight away, with no retry.
 - `already_done_today`: a URL with an `ok` or `missing` row for today is skipped; `error` rows are retried.
 
 ## Testing done
