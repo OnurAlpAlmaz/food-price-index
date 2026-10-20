@@ -1,37 +1,33 @@
 # AI log
 
-## 2026-10-20 — Step 3A: where each chain shows its price
+Notes on how the AI-assisted parts of this project were done, and what I learned.
 
-Tested with `src/inspect_page.py` on product P001 (Filiz Spaghetti 500 g), one page per chain,
-headless Chromium, no login, pause between pages.
+## Phase 3A - where each chain shows its price
+Inspected in the built-in browser (the cloud workspace cannot reach these shops).
 
-### Migros — easy (JSON-LD)
-- HTTP 200. One `application/ld+json` block.
-- Price: `mainEntity.offers.itemOffered[0].offers.price` → `"37.95"` (already dot decimal), `priceCurrency: "TRY"`.
-- Stock: `...offers.availability` → `https://schema.org/InStock`.
-- No regular/sale price in the JSON-LD; check the visible page for a crossed-out price when an item is on sale.
-- Visible text has ~80 other prices (recommendations, basket), so don't use "first price on the page".
+| Chain | JSON-LD? | Where the price lives | Notes |
+|---|---|---|---|
+| migros | Only a `WebPage` block, no price | `.name-price-wrapper .price-container .price` (text like `37,95 TL`) | Page is rendered by JavaScript (Angular), so a real browser is needed. Discounted items show `Money'siz Fiyatı` (the public price) plus a separate `.sale-price` ("Money ile ...") for loyalty members. I store the public price as `price`; the Money price only sets `on_sale`. Unit price like `(75,90 TL/Kg)` sits under it. |
+| carrefoursa | Yes: `Product` with `offers.price` and `availability` | JSON-LD, also `.pd-price-cont .item-price` | Easiest chain. Price is a number (`37.95`), stock is `schema.org/InStock`. Some items say "CarrefourSA Kart ile" (card price) - not yet separated. Markup for a struck-through regular price not yet seen; the code guesses. |
+| sok | No | `[data-testid="discountedPrice"]` (text like `36,50₺`) | `[data-testid="price"]` appears only when discounted and holds the old price. A cookie banner appears ("Tümünü Reddet" = decline all). Search is a Next.js server action, but product pages contain the price in the HTML. |
 
-### CarrefourSA — blocked
-- HTTP 403, page title "Attention Required! | Cloudflare" (bot check). No price data.
-- Per CLAUDE.md we do not try to get around blocks. Open question: how to collect CarrefourSA
-  (e.g. record as status "error" for now, or find an allowed source).
-- Checked by hand in normal Chrome (same day): page loads fine for a person.
-  - Price shown: 37,95, no crossed-out old price.
-  - JSON-LD exists: `"price": 37.95` (a number), `"priceCurrency": "TRY"`,
-    `"availability": "https://schema.org/InStock"`.
-  - Visible HTML: `span.item-price.js-variant-price`.
-  - Changing the delivery address did not change the price.
-- So if we are ever allowed in, JSON-LD is the clean source, same as Migros.
+All three show prices without logging in. None asked for a delivery district.
 
-### ŞOK — visible HTML, no JSON-LD
-- HTTP 200. No JSON-LD.
-- Price: `span.CPriceBox-module_price__…` inside a `div.CPriceBox-module_cPriceBox__…` that does **not**
-  also have the `productCardPrice` class (those are recommended products). Text `36,50₺` (comma decimal, no space).
-- Same price is also in the page's embedded Next.js data: `{"value":36.5,"text":"36,50","currency":"TRY"}`.
-- Class names end in random-looking suffixes (`__bYk-c`); match on the start (`CPriceBox-module_price`) because
-  the suffix may change when the site is updated.
-- Stock: one "Sepete Ekle" (add to cart) button was present.
+## Decisions
+- `price` = the price any shopper sees (no loyalty card). Loyalty prices are kept only in `raw_price_text`.
+- Missing page/price is stored as `missing`; failed loads as `error`.
+- `already_done_today`: a URL with an `ok` or `missing` row for today is skipped; `error` rows are retried.
 
-### Not checked yet
-- Delivery location: we did not choose Kadıköy on any site, so these are each site's default prices.
+## Testing done
+- `tests/test_basics.py` (price parsing, size parsing, database, de-duplication) passes.
+- The three JavaScript extractors were run on live pages in a browser: Migros (normal, Money-discounted, per-kg), CarrefourSA (JSON-LD), ŞOK (normal and discounted). They returned the right prices.
+- The full Playwright run was NOT done by the AI (no network access to the shops from its sandbox). Run it yourself: see README steps below.
+
+## How to run
+```
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+python src/scraper.py --limit 3      # quick test
+python src/scraper.py                # full run
+```
