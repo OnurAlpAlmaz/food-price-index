@@ -1,88 +1,96 @@
-"""Database helpers for the food price index.
+"""The prices database: data/prices.db (SQLite).
 
-Creates data/prices.db (SQLite) with one table called `observations`.
-One row = one product page visited on one day.
+One table, `observations`: one row each time we look at one product page.
+Run this file directly to create the database:
+    python src/db.py
 """
+
 import sqlite3
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data" / "prices.db"
-TZ = ZoneInfo("Europe/Istanbul")
+# data/prices.db, found relative to this file so it works from any folder.
+DB_PATH = Path(__file__).resolve().parent.parent / "data" / "prices.db"
+ISTANBUL = ZoneInfo("Europe/Istanbul")
 
-SCHEMA = """
+CREATE_TABLE = """
 CREATE TABLE IF NOT EXISTS observations (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,  -- unique number for each row
-    scraped_at    TEXT NOT NULL,   -- full timestamp, e.g. 2026-10-21T09:15:03+03:00
-    date          TEXT NOT NULL,   -- YYYY-MM-DD (Istanbul time)
-    product_id    TEXT NOT NULL,
-    chain         TEXT NOT NULL,
-    url           TEXT NOT NULL,
-    price         REAL,            -- TL, NULL if not found
-    regular_price REAL,            -- non-discounted price if shown, else NULL
-    on_sale       INTEGER,         -- 1 / 0
-    in_stock      INTEGER,         -- 1 / 0
-    size_text     TEXT,            -- package size as shown on the page
-    raw_price_text TEXT,           -- the price text exactly as scraped
-    status        TEXT NOT NULL CHECK (status IN ('ok', 'missing', 'error')),
-    error_message TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_obs_date ON observations (date);
-CREATE INDEX IF NOT EXISTS idx_obs_product ON observations (product_id, chain, date);
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,  -- unique row number
+    scraped_at     TEXT    NOT NULL,  -- ISO date and time, Istanbul time
+    date           TEXT    NOT NULL,  -- YYYY-MM-DD
+    product_id     TEXT    NOT NULL,
+    chain          TEXT    NOT NULL,
+    url            TEXT    NOT NULL,
+    price          REAL,              -- TL, e.g. 37.95; empty if missing
+    regular_price  REAL,              -- non-discounted price if shown
+    on_sale        INTEGER CHECK (on_sale IN (0, 1)),   -- 1 = true, 0 = false
+    in_stock       INTEGER CHECK (in_stock IN (0, 1)),
+    size_text      TEXT,              -- package size exactly as on the page
+    raw_price_text TEXT,              -- price text exactly as on the page
+    status         TEXT    NOT NULL CHECK (status IN ('ok', 'missing', 'error')),
+    error_message  TEXT,
+    -- An 'ok' row must have a price, so we never store a guess as 'ok'.
+    CHECK (status != 'ok' OR price IS NOT NULL)
+)
 """
 
 
-def connect(db_path=DB_PATH):
-    db_path = Path(db_path)
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-    return conn
+def create_database(db_path=DB_PATH):
+    """Create the database file and the observations table if they don't exist yet."""
+    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(CREATE_TABLE)
+    return db_path
 
 
-def init_db(db_path=DB_PATH):
-    """Create the table if it does not exist yet. Safe to call every run."""
-    with connect(db_path) as conn:
-        conn.executescript(SCHEMA)
+def save_observation(
+    product_id,
+    chain,
+    url,
+    status,
+    price=None,
+    regular_price=None,
+    on_sale=None,
+    in_stock=None,
+    size_text=None,
+    raw_price_text=None,
+    error_message=None,
+    scraped_at=None,
+    db_path=DB_PATH,
+):
+    """Insert one row into observations and return its id.
 
+    scraped_at defaults to now in Istanbul time; date is taken from it.
+    """
+    if scraped_at is None:
+        scraped_at = datetime.now(ISTANBUL)
+    create_database(db_path)  # makes sure the table exists
 
-def today_str():
-    return datetime.now(TZ).strftime("%Y-%m-%d")
-
-
-def save_observation(product_id, chain, url, status, price=None, regular_price=None,
-                     on_sale=None, in_stock=None, size_text=None, raw_price_text=None,
-                     error_message=None, db_path=DB_PATH, now=None):
-    """Insert one row and return its id."""
-    now = now or datetime.now(TZ)
-    with connect(db_path) as conn:
-        cur = conn.execute(
-            """INSERT INTO observations
-               (scraped_at, date, product_id, chain, url, price, regular_price, on_sale,
-                in_stock, size_text, raw_price_text, status, error_message)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-            (now.isoformat(timespec="seconds"), now.strftime("%Y-%m-%d"), product_id, chain,
-             url, price, regular_price,
-             None if on_sale is None else int(bool(on_sale)),
-             None if in_stock is None else int(bool(in_stock)),
-             size_text, raw_price_text, status, error_message),
+    row = {
+        "scraped_at": scraped_at.isoformat(timespec="seconds"),
+        "date": scraped_at.date().isoformat(),
+        "product_id": product_id,
+        "chain": chain,
+        "url": url,
+        "price": price,
+        "regular_price": regular_price,
+        # SQLite has no true/false type, so store True/False as 1/0.
+        "on_sale": None if on_sale is None else int(on_sale),
+        "in_stock": None if in_stock is None else int(in_stock),
+        "size_text": size_text,
+        "raw_price_text": raw_price_text,
+        "status": status,
+        "error_message": error_message,
+    }
+    columns = ", ".join(row)
+    placeholders = ", ".join(f":{name}" for name in row)
+    with sqlite3.connect(db_path) as conn:
+        cursor = conn.execute(
+            f"INSERT INTO observations ({columns}) VALUES ({placeholders})", row
         )
-        return cur.lastrowid
-
-
-def already_done_today(url, db_path=DB_PATH, date=None):
-    """True if this URL already has an 'ok' or 'missing' row for today."""
-    date = date or today_str()
-    with connect(db_path) as conn:
-        row = conn.execute(
-            "SELECT 1 FROM observations WHERE url=? AND date=? AND status IN ('ok','missing') LIMIT 1",
-            (url, date),
-        ).fetchone()
-    return row is not None
+        return cursor.lastrowid
 
 
 if __name__ == "__main__":
-    init_db()
-    print(f"Database ready: {DB_PATH}")
+    print("Database ready:", create_database())
