@@ -25,6 +25,16 @@ All three show prices without logging in. None asked for a delivery district.
   also have the `productCardPrice` class are recommended products (`17,00₺`). The Next.js data in the page
   also has `{"value":36.5,"currency":"TRY"}`.
 
+## 2026-10-21 — CarrefourSA and A101 dropped
+- CarrefourSA and A101 both answer our headless browser with a Cloudflare bot check (HTTP 403,
+  `cf-mitigated: challenge`); retried on two different times of day, same result. We do not try to get around it.
+- Decision: the index uses **Migros and ŞOK only**.
+- Removed their 41 rows from `data/products.csv` (30 CarrefourSA, 11 A101) and their 96 error rows
+  from `data/prices.db`; removed the CarrefourSA extractor from `src/scraper.py`.
+- If a row for a chain without an extractor is ever added to products.csv again, the scraper logs a warning
+  and skips it instead of visiting the page.
+- The earlier notes above about CarrefourSA are kept as history.
+
 ## Decisions
 - `price` = the price any shopper sees (no loyalty card). Loyalty prices are kept only in `raw_price_text`.
 - Missing page/price is stored as `missing`; failed loads as `error`.

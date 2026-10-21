@@ -3,7 +3,8 @@
 ## What this project is
 A small personal project that tracks online supermarket prices in Istanbul to build
 a daily food price index, and compares it with the official TÜİK food CPI.
-Chains: Migros, CarrefourSA, ŞOK. Delivery location: Kadıköy, Istanbul
+Chains: Migros, ŞOK (CarrefourSA and A101 were dropped: their sites block automated
+browsers, and we do not try to get around that). Delivery location: Kadıköy, Istanbul
 (keep it the same for every chain).
 
 ## Project layout

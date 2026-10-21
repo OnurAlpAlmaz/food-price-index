@@ -1,65 +1,42 @@
 product_id,category,name,brand,size,unit,chain,url
 P001,cereals,Spaghetti,Filiz,500,g,migros,https://www.migros.com.tr/filiz-spagetti-cubuk-makarna-500-g-p-4cc1d4
-P001,cereals,Spaghetti,Filiz,500,g,carrefoursa,https://www.carrefoursa.com/filiz-spagetti-cubuk-makarna-500-g-p-30097178
 P001,cereals,Spaghetti,Filiz,500,g,sok,https://www.sokmarket.com.tr/filiz-makarna-spaghetti-500-g-p-4845
 P002,cereals,Burgu pasta,Filiz,500,g,migros,https://www.migros.com.tr/filiz-burgu-makarna-500-g-p-4cc1d0
-P002,cereals,Burgu pasta,Filiz,500,g,carrefoursa,https://www.carrefoursa.com/filiz-burgu-makarna-500-g-p-30097165
 P002,cereals,Burgu pasta,Filiz,500,g,sok,https://www.sokmarket.com.tr/filiz-makarna-burgu-500-g-p-4717
 P003,cereals,Fiyonk pasta,Filiz,500,g,migros,https://www.migros.com.tr/filiz-fiyonk-makarna-500-g-p-4cc1d2
-P003,cereals,Fiyonk pasta,Filiz,500,g,carrefoursa,https://www.carrefoursa.com/filiz-fiyonk-makarna-500-g-p-30097182
 P003,cereals,Fiyonk pasta,Filiz,500,g,sok,https://www.sokmarket.com.tr/filiz-makarna-fiyonk-500-g-p-4719
 P004,cereals,Flat spaghetti,Filiz,500,g,migros,https://www.migros.com.tr/filiz-yassi-spagetti-makarna-500-g-p-4cc1db
-P004,cereals,Flat spaghetti,Filiz,500,g,carrefoursa,https://www.carrefoursa.com/filiz-yassi-spagetti-makarna-500-g-p-30082105
 P005,cereals,Packaged toast bread (Super Tost),Uno,470,g,migros,https://www.migros.com.tr/uno-super-tost-ekmegi-470-g-p-4d213f
-P005,cereals,Packaged toast bread (Super Tost),Uno,470,g,carrefoursa,https://www.carrefoursa.com/uno-super-tost-470-g-p-30489189
 P005,cereals,Packaged toast bread (Super Tost),Uno,470,g,sok,https://www.sokmarket.com.tr/uno-super-tost-ekmegi-470-g-p-595887
 P006,cereals,Flour,Söke,5,kg,migros,https://www.migros.com.tr/soke-un-5-kg-p-4c73e5
-P006,cereals,Flour,Söke,5,kg,carrefoursa,https://www.carrefoursa.com/soke-un-5-kg-p-30143705
 P007,cereals,Pilaf bulgur,Duru,1,kg,migros,https://www.migros.com.tr/duru-pilavlik-bulgur-1-kg-p-106755
-P007,cereals,Pilaf bulgur,Duru,1,kg,carrefoursa,https://www.carrefoursa.com/duru-pilavlik-bulgur-1-kg-p-30266598
 P008,cereals,Baldo rice (Gönen),Reis,1,kg,migros,https://www.migros.com.tr/reis-gonen-baldo-pirinc-1-kg-p-f6a3b
-P008,cereals,Baldo rice (Gönen),Reis,1,kg,carrefoursa,https://www.carrefoursa.com/reis-gonen-baldo-pirinc-1-kg-p-30059835
 P009,meat_fish,Tuna in olive oil (3 cans),Dardanel,225,g,migros,https://www.migros.com.tr/dardanel-zeytinyagli-ton-baligi-3x75-g-p-8a20e5
-P009,meat_fish,Tuna in olive oil (3 cans),Dardanel,225,g,carrefoursa,https://www.carrefoursa.com/dardanel-zeytinyagli-ton-baligi-3x75g-p-30097828
 P010,dairy,Cottage/strained cheese (süzme peynir),Sütaş,250,g,migros,https://www.migros.com.tr/sutas-suzme-peynir-250-g-p-98d9b5
-P010,dairy,Cottage/strained cheese (süzme peynir),Sütaş,250,g,carrefoursa,https://www.carrefoursa.com/sutas-suzme-peynir-250-g-p-30085088
 P010,dairy,Cottage/strained cheese (süzme peynir),Sütaş,250,g,sok,https://www.sokmarket.com.tr/sutas-tam-yagli-suzme-peynir-250-g-p-63848
 P011,dairy,Whole milk,Pınar,1,L,migros,https://www.migros.com.tr/pinar-sut-1-l-p-a7ffda
-P011,dairy,Whole milk,Pınar,1,L,carrefoursa,https://www.carrefoursa.com/pinar-sut-1-l-p-30008788
 P012,dairy,Plain milk,İçim,1,L,migros,https://www.migros.com.tr/icim-sut-1-l-p-a80ba1
-P012,dairy,Plain milk,İçim,1,L,carrefoursa,https://www.carrefoursa.com/icim-sade-sut-1-l-p-30096708
 P013,dairy,Latte milk,Sütaş,1,L,migros,https://www.migros.com.tr/sutas-latte-1-l-p-a800a0
-P013,dairy,Latte milk,Sütaş,1,L,carrefoursa,https://www.carrefoursa.com/sutas-latte-1-l-p-30479052
 P014,dairy,Strained yoghurt (süzme yoğurt),Sütaş,750,g,migros,https://www.migros.com.tr/sutas-suzme-yogurt-750-g-p-bebda2
-P014,dairy,Strained yoghurt (süzme yoğurt),Sütaş,750,g,carrefoursa,https://www.carrefoursa.com/sutas-suzme-yogurt-750-g-p-30064057
 P015,oils,Olive oil (Riviera),Komili,1,L,migros,https://www.migros.com.tr/komili-yemeklik-riviera-zeytinyagi-1-l-p-3f0a49
-P015,oils,Olive oil (Riviera),Komili,1,L,carrefoursa,https://www.carrefoursa.com/komili-riviera-zeytinyagi-1l-p-30036261
 P015,oils,Olive oil (Riviera),Komili,1,L,sok,https://www.sokmarket.com.tr/komili-sofralik-lezzetler-riviera-1-l-p-748335
 P016,oils,Sunflower oil,Yudum,5,L,migros,https://www.migros.com.tr/yudum-aycicekyagi-5-l-koseli-pet-p-3eb707
-P016,oils,Sunflower oil,Yudum,5,L,carrefoursa,https://www.carrefoursa.com/yudum-aycicek-yagi-5-l-p-30088639
 P017,oils,Block margarine,Terem,250,g,migros,https://www.migros.com.tr/terem-kase-margarin-250-g-p-4021c8
 P017,oils,Block margarine,Terem,250,g,sok,https://www.sokmarket.com.tr/terem-kase-margarin-250-g-p-8016
 P018,oils,Olive-oil block margarine,Becel,250,g,migros,https://www.migros.com.tr/becel-kase-margarin-zeytinyagli-250-g-p-401fcb
 P018,oils,Olive-oil block margarine,Becel,250,g,sok,https://www.sokmarket.com.tr/becel-zeytinyagli-kase-margarin-250-g-p-4968
 P019,fruit_veg,Tomatoes (vine),,1,kg,migros,https://www.migros.com.tr/domates-salkim-kg-p-1ac92d8
-P019,fruit_veg,Tomatoes (vine),,1,kg,carrefoursa,https://www.carrefoursa.com/domates-salkim-kg-p-30097558
 P019,fruit_veg,Tomatoes (vine),,1,kg,sok,https://www.sokmarket.com.tr/salkim-domates-kg-p-32771
 P020,fruit_veg,Potatoes,,1,kg,migros,https://www.migros.com.tr/patates-dokme-kg-p-1afabd0
-P020,fruit_veg,Potatoes,,1,kg,carrefoursa,https://www.carrefoursa.com/patates-taze-kg-p-30062131
 P020,fruit_veg,Potatoes,,1,kg,sok,https://www.sokmarket.com.tr/patates-kg-p-35919
 P021,fruit_veg,Dry onions,,1,kg,migros,https://www.migros.com.tr/sogan-kuru-dokme-kg-p-1b1a7a0
-P021,fruit_veg,Dry onions,,1,kg,carrefoursa,https://www.carrefoursa.com/sogan-gumus-kg-p-30045940
 P021,fruit_veg,Dry onions,,1,kg,sok,https://www.sokmarket.com.tr/kuru-sogan-kg-p-32883
 P022,fruit_veg,Bananas (domestic),,1,kg,migros,https://www.migros.com.tr/muz-yerli-kg-p-1a01b70
-P022,fruit_veg,Bananas (domestic),,1,kg,carrefoursa,https://www.carrefoursa.com/yerli-muz-kg-p-30086005
 P023,fruit_veg,Lemons,,1,kg,migros,https://www.migros.com.tr/limon-kg-p-19ff462
-P023,fruit_veg,Lemons,,1,kg,carrefoursa,https://www.carrefoursa.com/limon-mayer-kg-p-30006959
 P023,fruit_veg,Lemons,,1,kg,sok,https://www.sokmarket.com.tr/limon-kg-p-32770
 P024,fruit_veg,Tomato paste,Tat,830,g,migros,https://www.migros.com.tr/tat-domates-salcasi-830-g-p-897b59
-P024,fruit_veg,Tomato paste,Tat,830,g,carrefoursa,https://www.carrefoursa.com/tat-domates-salcasi-830-g-p-30099427
 P024,fruit_veg,Tomato paste,Tat,830,g,sok,https://www.sokmarket.com.tr/tat-domates-salcasi-830-g-p-8004
 P025,fruit_veg,Tomato puree,Tat,200,g,migros,https://www.migros.com.tr/tat-domates-puresi-200-g-p-898343
-P025,fruit_veg,Tomato puree,Tat,200,g,carrefoursa,https://www.carrefoursa.com/tat-domates-puresi-200-g-p-30068523
 P025,fruit_veg,Tomato puree,Tat,200,g,sok,https://www.sokmarket.com.tr/tat-domates-puresi-200-g-p-4682
 P026,sugar_sweets,Flower honey,Balparmak,350,g,migros,https://www.migros.com.tr/balparmak-cit-kapak-yayla-cicek-bali-350-g-p-6c00bc
 P026,sugar_sweets,Flower honey,Balparmak,350,g,sok,https://www.sokmarket.com.tr/balparmak-yayla-ve-ova-cicek-bali-350-g-p-1914
@@ -68,23 +45,16 @@ P027,sugar_sweets,Milk chocolate square,Ülker,60,g,sok,https://www.sokmarket.co
 P028,sugar_sweets,Chocolate wafer,Ülker,36,g,migros,https://www.migros.com.tr/ulker-cikolatali-gofret-36-g-p-6d5ee4
 P028,sugar_sweets,Chocolate wafer,Ülker,36,g,sok,https://www.sokmarket.com.tr/ulker-cikolatali-gofret-36-g-p-4810
 P029,drinks,Black tea (Rize Turist),Çaykur,1,kg,migros,https://www.migros.com.tr/caykur-rize-turist-cay-1-kg-p-2f7987
-P029,drinks,Black tea (Rize Turist),Çaykur,1,kg,carrefoursa,https://www.carrefoursa.com/caykur-rize-turist-cay-1-kg-p-30037044
 P029,drinks,Black tea (Rize Turist),Çaykur,1,kg,sok,https://www.sokmarket.com.tr/caykur-rize-turist-cay-1000-g-p-7545
 P030,drinks,Black tea (Filiz),Çaykur,500,g,migros,https://www.migros.com.tr/caykur-filiz-cay-500-g-p-2f798b
-P030,drinks,Black tea (Filiz),Çaykur,500,g,carrefoursa,https://www.carrefoursa.com/caykur-filiz-cay-500-g-p-30042375
 P030,drinks,Black tea (Filiz),Çaykur,500,g,sok,https://www.sokmarket.com.tr/caykur-filiz-cay-500-g-p-4576
 P031,drinks,Black tea (Tomurcuk),Çaykur,125,g,migros,https://www.migros.com.tr/caykur-tomurcuk-cayi-125-g-p-2f90f7
-P031,drinks,Black tea (Tomurcuk),Çaykur,125,g,carrefoursa,https://www.carrefoursa.com/caykur-tomurcuk-cay-125-gr-teneke-p-30023554
 P031,drinks,Black tea (Tomurcuk),Çaykur,125,g,sok,https://www.sokmarket.com.tr/caykur-tomurcuk-cayi-125-g-p-4859
 P032,drinks,Instant coffee (Classic economy pack),Nescafé,100,g,migros,https://www.migros.com.tr/nescaf-classic-ekonomik-paket-100-g-p-31273d
-P032,drinks,Instant coffee (Classic economy pack),Nescafé,100,g,carrefoursa,https://www.carrefoursa.com/nescafe-classic-poset-100-g-p-30090953
 P032,drinks,Instant coffee (Classic economy pack),Nescafé,100,g,sok,https://www.sokmarket.com.tr/nescafe-classic-100-g-ekonomik-paket-p-4861
 P033,drinks,Cola,Coca-Cola,1,L,migros,https://www.migros.com.tr/coca-cola-orijinal-tat-pet-1-l-p-7a3bcc
-P033,drinks,Cola,Coca-Cola,1,L,carrefoursa,https://www.carrefoursa.com/coca-coca-1-l-p-30098389
 P033,drinks,Cola,Coca-Cola,1,L,sok,https://www.sokmarket.com.tr/coca-cola-1-l-p-4687
 P034,drinks,Cola Zero,Coca-Cola,1,L,migros,https://www.migros.com.tr/coca-cola-zero-sugar-pet-1-l-p-7a3bcd
-P034,drinks,Cola Zero,Coca-Cola,1,L,carrefoursa,https://www.carrefoursa.com/coca-cola-zero-sugar-1-l-p-30013800
 P035,drinks,Cola,Pepsi,1,L,migros,https://www.migros.com.tr/pepsi-kola-1-l-p-7a3c30
 P035,drinks,Cola,Pepsi,1,L,sok,https://www.sokmarket.com.tr/pepsi-cola-1-l-p-4688
 P036,drinks,Spring water,Erikli,5,L,migros,https://www.migros.com.tr/erikli-su-5-l-p-7b04fb
-P036,drinks,Spring water,Erikli,5,L,carrefoursa,https://www.carrefoursa.com/erikli-su-5-l-p-30006960

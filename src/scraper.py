@@ -26,6 +26,14 @@ PAUSE_RANGE = (3, 5)      # seconds to wait between pages
 PAGE_TIMEOUT_MS = 45_000
 SELECTOR_TIMEOUT_MS = 15_000
 
+# URLs containing any of these are never visited (A101's robots.txt disallows them).
+DISALLOWED_URL_PARTS = ("opf=", "/arama?")
+
+
+def disallowed_part(url):
+    """Return the forbidden part found in the URL, or None if the URL is fine."""
+    return next((part for part in DISALLOWED_URL_PARTS if part in url), None)
+
 
 # --------------------------------------------------------------------------
 # Number and text helpers
@@ -92,29 +100,6 @@ JS_MIGROS = """() => { %s
           promo_text: T(money), in_stock: hasBtn && !soldOut, raw: T(pc)};
 }""" % JS_HELPERS
 
-JS_CARREFOURSA = """() => { %s
-  let offer = null;
-  for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-    try {
-      const j = JSON.parse(s.textContent);
-      const items = Array.isArray(j) ? j : [j];
-      for (const it of items) if (it['@type'] === 'Product' && it.offers) {
-        offer = Array.isArray(it.offers) ? it.offers[0] : it.offers; }
-    } catch (e) {}
-  }
-  const cont = document.querySelector('.pd-price-cont');
-  const disc = document.querySelector('.dis-price-cont .item-price');
-  const main = cont && cont.querySelector('.item-price');
-  const old = cont && cont.querySelector('del, s, .old-price, [class*="old-price" i], [class*="strike" i]');
-  const h1 = document.querySelector('h1');
-  return {found: !!(offer || main), name: T(h1),
-          price: offer ? offer.price : null,
-          price_text: T(disc) || T(main),
-          regular_text: T(disc) ? T(main) : T(old),
-          in_stock: offer ? /InStock/i.test(offer.availability || '') : null,
-          raw: T(cont)};
-}""" % JS_HELPERS
-
 JS_SOK = """() => { %s
   const now = document.querySelector('[data-testid="discountedPrice"]');
   const was = document.querySelector('[data-testid="price"]');  // only shown when discounted
@@ -126,7 +111,6 @@ JS_SOK = """() => { %s
 
 CHAINS = {
     "migros": {"js": JS_MIGROS, "wait_for": ".name-price-wrapper .price-container"},
-    "carrefoursa": {"js": JS_CARREFOURSA, "wait_for": ".pd-price-cont"},
     "sok": {"js": JS_SOK, "wait_for": '[data-testid="discountedPrice"]'},
 }
 
@@ -135,15 +119,11 @@ def extract_migros(page):
     return _extract(page, "migros")
 
 
-def extract_carrefoursa(page):
-    return _extract(page, "carrefoursa")
-
-
 def extract_sok(page):
     return _extract(page, "sok")
 
 
-EXTRACTORS = {"migros": extract_migros, "carrefoursa": extract_carrefoursa, "sok": extract_sok}
+EXTRACTORS = {"migros": extract_migros, "sok": extract_sok}
 
 
 def _extract(page, chain):
@@ -262,6 +242,11 @@ def main():
         page = context.new_page()
         first = True
         for row in df.itertuples():
+            blocked_part = disallowed_part(row.url)
+            if blocked_part:
+                logging.warning("SKIPPED %s %s: URL contains %r (disallowed by robots.txt): %s",
+                                row.product_id, row.chain, blocked_part, row.url)
+                continue
             if not args.force and db.already_done_today(row.url):
                 counts["skipped"] += 1
                 continue
