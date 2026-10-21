@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- A unique name for this job. -->
+    <key>Label</key>
+    <string>com.onuralpalmaz.foodpriceindex</string>
+
+    <!-- The command to run: bash runs our script. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/onuralpalmaz/food-price-index/run_scraper.sh</string>
+    </array>
+
+    <!-- Every day at 20:00 (Mac's local time). -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>20</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- Where the scraper's printed output and error messages go. -->
+    <key>StandardOutPath</key>
+    <string>/Users/onuralpalmaz/food-price-index/logs/launchd_out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/onuralpalmaz/food-price-index/logs/launchd_err.log</string>
+
+    <!-- Start in the project folder. -->
+    <key>WorkingDirectory</key>
+    <string>/Users/onuralpalmaz/food-price-index</string>
+</dict>
+</plist>
