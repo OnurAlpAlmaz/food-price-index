@@ -54,3 +54,59 @@ playwright install chromium
 python src/scraper.py --limit 3      # quick test
 python src/scraper.py                # full run
 ```
+
+## Phase 5 - cleaning decisions (written BEFORE the cleaning code)
+Four judgement calls. I made them myself; the reasons are below so I can defend them later.
+Data on the day I wrote this: one scrape day (2026-10-21), Migros 36 + ŞOK 23 products.
+
+### 1. Sale prices - compute both, index on the price paid
+- **Main index = `price`**, the shelf price any shopper pays at the till. TÜİK also records the price
+  actually charged, and a household that buys while an item is discounted really does pay less.
+  Ignoring discounts would make the index smoother than real life.
+- **Also keep a "regular price" series** (the price without the discount), so I can later see how much
+  of any move is promotions and how much is real price changes.
+- **Two kinds of "on sale" exist in my data, and I treat them differently:**
+  - ŞOK: a real shelf discount (old price crossed out, e.g. 175,00 -> 90,00). This is a genuine
+    price paid, so it goes into the main index, and `regular_price` is the old price.
+  - Migros: `price` is the normal shelf price; "Money ile 159,00 TL" is a price only for loyalty-card
+    members. Not every shopper can get it, so it stays **out** of the index. I keep it in a separate
+    `loyalty_price` column and the `on_sale` flag Migros sets is NOT a shelf discount. For Migros
+    `regular_price` = `price`.
+- Discounts are a real part of price level but make single days jumpy, which is why decision 3 exists.
+
+### 2. Missing days - carry forward up to 3 days, then missing
+- A page can fail for a harmless reason (site down, my Mac asleep or off at 20:00, a bot check). One
+  empty day should not punch a hole in a chart, and a price rarely changes within a day or two.
+- But carrying a price forward for weeks would pretend I know something I don't. 3 days covers a long
+  weekend or a short outage; after that the day is `missing`.
+- Carried values are marked `carried` with a counter, never mixed up with real observations, and they
+  are never "guessed": they are the last real price. This keeps the rule in CLAUDE.md
+  ("never guess a price") honest.
+- Days when the scraper did not run at all count too (a calendar day with no data is a missing day).
+
+### 3. Extreme jumps - flag above 50% in one day, check by hand
+- A jump of more than 50% from one day to the next is much more likely a scraping mistake
+  (wrong element, pack size changed, loose-produce unit changed) than a real price move.
+- I do **not** delete or fix these automatically: I write them to a flag file and look at the page
+  myself. Some will be real (a 50% discount ending), and automatic removal would hide those.
+- The check is on the price per kg/L (the number the index uses), and it also flags when the package
+  size on the page differs from the size in products.csv.
+
+### 4. Product disappears - drop it and note it
+- If a product-chain has had no price for 7 days in a row up to the latest data (3 days carried +
+  4 more), it is treated as gone (discontinued or URL changed). It is dropped from the index from then
+  on, its history is kept, and it is listed in `data/dropped_products.csv` so I know it happened.
+- I do **not** try to substitute a similar product now: that is a hard problem (quality change,
+  different pack) and doing it badly adds bias. Because the index will compare each product with
+  itself day by day, a dropped product just stops contributing instead of distorting the rest.
+- If it comes back later it simply re-enters.
+
+### Unit prices
+- `price per kg` for products sold in g or kg and `price per L` for ml or L (g/1000, ml/1000).
+- **Size source (decision changed on 2026-10-21):** use the size printed on the page when it can be read;
+  otherwise fall back to `data/products.csv`. Whenever the two differ, the day is written to
+  `data/clean_flags.csv` as `size_mismatch` (the page size is the one used).
+- `data/clean_prices.csv` columns: date, product_id, chain, category, price_paid, regular_price,
+  size_value, size_unit, price_per_unit, carried_forward, flagged. A one-day change above 50% in
+  `price_per_unit` sets `flagged`; `carried_forward` marks a price copied from an earlier day (max 3 days).
+- Found while adapting: with pandas 3 an empty text cell is `NaN`, which crashed `loyalty_price`; fixed.

@@ -35,4 +35,5 @@ browsers, and we do not try to get around that). Delivery location: Kadıköy, I
 
 ## Commands
 - Run the scraper: (to be added)
+- Clean the data and compute unit prices: `python src/clean.py` (from the project folder; tests: `tests/test_clean.py`)
 - Run the analysis: (to be added)
