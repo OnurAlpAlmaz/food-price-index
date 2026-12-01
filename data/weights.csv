@@ -1,8 +1,8 @@
-category,weight
-cereals,
-dairy,
-drinks,
-fruit_veg,
-meat_fish,
-oils,
-sugar_sweets,
+category,weight,tuik_codes,tuik_weight_pct
+cereals,0.23292,0111,4.4505
+dairy,0.171441,0114,3.2758
+drinks,0.122487,012,2.3404
+fruit_veg,0.300177,0116+0117,5.7356
+meat_fish,0.019767,0113,0.3777
+oils,0.073375,0115,1.402
+sugar_sweets,0.079833,0118,1.5254

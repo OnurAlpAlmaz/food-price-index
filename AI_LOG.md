@@ -110,3 +110,24 @@ Data on the day I wrote this: one scrape day (2026-10-21), Migros 36 + ŞOK 23 p
   size_value, size_unit, price_per_unit, carried_forward, flagged. A one-day change above 50% in
   `price_per_unit` sets `flagged`; `carried_forward` marks a price copied from an earlier day (max 3 days).
 - Found while adapting: with pandas 3 an empty text cell is `NaN`, which crashed `loyalty_price`; fixed.
+
+## Phase 6 — category weights (data/weights.csv), filled on 2026-12-01
+- **Source:** TÜİK, "Tüketici Fiyat Endeksi Metodoloji Dokümanı 2026", Ek-1 "TÜFE Mal ve Hizmet Sepeti ve
+  Ağırlıklar, 2026" [2025=100], COICOP 2018 (PDF pages 48–51), downloaded from TÜİK's data portal
+  (veriportali.tuik.gov.tr). Weights are % of the whole CPI, for the year 2026.
+- Checks: the group weights add up to the published totals (Gıda 011 = 22.1040, Gıda ve alkolsüz içecekler
+  01 = 24.4444), and each group's subclasses add up to the group.
+- **Mapping (our category -> TÜİK code, weight %):** cereals -> 0111 Tahıllar ve tahıl ürünleri (4.4505);
+  dairy -> 0114 Süt, süt ürünleri ve yumurtalar (3.2758); oils -> 0115 Sıvı ve katı yağlar (1.4020);
+  fruit_veg -> 0116 Meyveler (2.2924) + 0117 Sebzeler ve bakliyat (3.4432); sugar_sweets -> 0118 Şeker,
+  şekerlemeler ve tatlılar (1.5254); drinks -> 012 Alkolsüz içecekler (2.3404); meat_fish -> 0113 Balıklar
+  ve diğer su ürünleri only (0.3777).
+- **Judgement calls:**
+  - meat_fish holds only canned tuna, so it gets the fish weight, not meat. Giving it the meat weight (0112,
+    4.6082) would let one tuna price drive about a fifth of the index.
+  - Meat (0112) and ready-made/other food (0119, 0.7287) have no products in our basket and are left out.
+    The basket covers 19.1074 of 24.4444 CPI points (78.2% of food and non-alcoholic beverages).
+  - The weights were rescaled to sum to 1 over the covered categories (column `weight`); the original TÜİK
+    percentages are kept in `tuik_weight_pct`.
+  - The chocolate wafer is in sugar_sweets in products.csv; in COICOP 2018 biscuits and wafers sit under
+    bread and bakery (01113). Left as it is.
