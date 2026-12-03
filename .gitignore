@@ -4,3 +4,13 @@ __pycache__/
 .venv/
 .env
 logs/
+
+# raw and intermediate price data: kept out of the public repository (see the guide's scraping ethics)
+data/prices.db
+data/prices.db-journal
+data/clean_prices.csv
+data/clean_flags.csv
+data/dropped_products.csv
+
+# Jupyter autosaves
+.ipynb_checkpoints/
