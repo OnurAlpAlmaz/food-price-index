@@ -39,3 +39,12 @@ def test_db_roundtrip_and_dedupe():
         assert db.already_done_today("u", path)
         db.save_observation("P002", "migros", "u2", "error", error_message="boom", db_path=path)
         assert not db.already_done_today("u2", path)  # errors are retried on a re-run
+
+
+def test_iyi_fiyat_price_is_read_from_the_box_text():
+    # Migros "İyi Fiyat" box: no price element found, but the price is in the box text
+    o = to_observation("migros", {"found": True, "name": "Çaykur Filiz Çay 500 G", "price_text": None,
+                                  "raw": "İyi Fiyat 230,00 TL", "in_stock": True})
+    assert o["status"] == "ok" and o["price"] == 230.0 and o["raw_price_text"] == "İyi Fiyat 230,00 TL"
+    # other text without a price is still missing, never guessed
+    assert to_observation("migros", {"found": True, "price_text": None, "raw": "Tükendi"})["status"] == "missing"

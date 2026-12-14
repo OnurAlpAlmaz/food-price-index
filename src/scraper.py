@@ -135,16 +135,24 @@ def _extract(page, chain):
     return page.evaluate(cfg["js"])
 
 
+IYI_FIYAT_RE = re.compile(r"İyi Fiyat\s*([\d.,]+)\s*(?:TL|₺)")   # Migros "good price" label
+
+
 def to_observation(chain, data):
     """Convert the raw dict from the page into the fields we store."""
     if not data or not data.get("found"):
         return {"status": "missing", "in_stock": None}
     price = data.get("price")
     price = float(price) if price not in (None, "") else parse_tl_price(data.get("price_text"))
+    raw = data.get("raw") or data.get("price_text")
+    if price is None and raw:
+        # Migros "İyi Fiyat 230,00 TL" boxes keep the price outside the usual element: read it from the box text
+        m = IYI_FIYAT_RE.search(raw)
+        if m:
+            price = parse_tl_price(m.group(1))
     regular = parse_tl_price(data.get("regular_text"))
     promo = parse_tl_price(data.get("promo_text")) if data.get("promo_text") else None
     on_sale = bool((regular and price and regular > price) or promo)
-    raw = data.get("raw") or data.get("price_text")
     return {
         "status": "ok" if price is not None else "missing",
         "price": price,

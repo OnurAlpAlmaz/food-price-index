@@ -131,3 +131,21 @@ Data on the day I wrote this: one scrape day (2026-10-21), Migros 36 + ŞOK 23 p
     percentages are kept in `tuik_weight_pct`.
   - The chocolate wafer is in sugar_sweets in products.csv; in COICOP 2018 biscuits and wafers sit under
     bread and bakery (01113). Left as it is.
+
+## 2026-12-14 — data fixes before the November comparison
+- **"İyi Fiyat" parser fix:** Migros shows some prices in an "İyi Fiyat" (good price) box, e.g. "İyi Fiyat 230,00 TL".
+  The scraper did not read the price from that box, so 75 days (7 products, incl. tea, loose produce, water and the
+  Ülker milk chocolate) were saved as `missing`. `scraper.py` now reads the price from the box text (with a test), and
+  `src/fix_iyi_fiyat.py --apply` recovered the 75 prices from the stored `raw_price_text` (backup of the database
+  kept locally as `data/prices.db.bak-2026-12-14`, not in git). These are real printed prices, not guesses.
+- **Product selection (`src/select_products.py`):** a product (one product in one chain) goes into the index only if
+  it has a valid price on the base day and on at least 80% of days; valid = status ok, in stock, price recorded.
+  51 of 59 kept; the 8 left out were mostly often out of stock (e.g. Ülker milk chocolate, block margarines).
+  `index.py` uses `data/selected_products.csv` when it exists.
+- **Effect:** November vs October (monthly averages) moved from +0.08% to **-0.93%**; TÜİK +2.24%.
+- **Gap analysis** (`notebooks/05_november_gap.ipynb`): promotions are the clearest reason (regular prices instead
+  of discounted ones: +0.64%, about 1.6 points of the 3.2-point gap); leaving out fruit and vegetables changes little
+  (-0.68%); selection about 1 point; my October is only 21–31 Oct. A first version removed only loose produce, which
+  left tomato paste and purée carrying the whole fruit-and-vegetable weight; that was wrong and was replaced.
+- Open: ŞOK tomato purée showed an "old price" of 67.50 (selling at 29.95) on 28 and 30 Nov, probably a misread; left
+  as recorded. ŞOK occasionally shows a bot check ("Just a moment...", 12 times); these are saved as errors.

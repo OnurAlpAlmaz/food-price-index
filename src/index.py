@@ -19,6 +19,7 @@ import db
 CLEAN_CSV = db.ROOT / "data" / "clean_prices.csv"
 WEIGHTS_CSV = db.ROOT / "data" / "weights.csv"      # columns: category, weight (you fill this in)
 OUT_CSV = db.ROOT / "data" / "index_results.csv"
+SELECTED_CSV = db.ROOT / "data" / "selected_products.csv"   # made by src/select_products.py
 KEYS = ["product_id", "chain"]                      # one "product" = one product in one chain
 
 
@@ -125,8 +126,20 @@ def build(clean, weights=None):
     return out.sort_values(["index", "group", "date"]).reset_index(drop=True), base_date
 
 
+def keep_selected(clean):
+    """Keep only the products chosen by src/select_products.py, if it has been run."""
+    if not SELECTED_CSV.exists():
+        print(f"No {SELECTED_CSV.name}: using all products (run python src/select_products.py first).")
+        return clean
+    chosen = pd.read_csv(SELECTED_CSV)
+    chosen = chosen[chosen["selected"]].set_index(KEYS).index
+    kept = clean[[key in chosen for key in zip(clean["product_id"], clean["chain"])]]
+    print(f"Using {len(chosen)} selected products from {SELECTED_CSV.name}.")
+    return kept
+
+
 def main():
-    clean = pd.read_csv(CLEAN_CSV)
+    clean = keep_selected(pd.read_csv(CLEAN_CSV))
     weights = load_weights(clean["category"].unique())
     results, base_date = build(clean, weights)
     results.to_csv(OUT_CSV, index=False)
